@@ -1,0 +1,27 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+
+# Environment file
+.env
+
+# Logs
+*.log
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Data files (ignore பெரிய files)
+data/input/*
+data/output/*
+
+# But keep folders
+!data/input/.gitkeep
+!data/output/.gitkeep
