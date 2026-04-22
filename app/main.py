@@ -12,4 +12,4 @@ def startup_event():
 
 @app.get("/")
 def home():
-    return {"message": "Document Intelligence Agent is running"}
+    return {"message": "Document Intelligence Agent is running"} 

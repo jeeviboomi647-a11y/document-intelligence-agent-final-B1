@@ -71,6 +71,6 @@ class ReasoningAgent:
             "document_type": "invoice",
             "extracted_fields": fields,
             "missing_fields": [],
-            "agent_reasoning": "Fields extracted using AI with intelligent fallback handling",
+            "agent_reasoning": "Fields extracted using AI with structured reasoning and validation",
             "confidence": 0.0
         }

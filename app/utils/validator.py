@@ -29,7 +29,7 @@ def validate_output(result):
     if fields.get("date"):
         fields["date"] = normalize_date(fields["date"])
 
-    if fields.get("total_amount"):
+    if fields.get("total_amount") is not None:
         fields["total_amount"] = normalize_amount(fields["total_amount"])
 
     # Ensure all keys exist
@@ -38,15 +38,39 @@ def validate_output(result):
     for key in required_fields:
         fields.setdefault(key, None)
 
-    # Missing fields
-    missing = [k for k, v in fields.items() if v in [None, "", "null"]]
+    # Convert empty string → None
+    for key, value in fields.items():
+        if isinstance(value, str) and value.strip() == "":
+            fields[key] = None
 
+    # Convert AI placeholder text → None (ONLY text fields)
+    text_fields = ["invoice_number", "date", "vendor_name"]
+
+    missing_keywords = [
+        "not provided",
+        "not specified",
+        "not available",
+        "not mentioned",
+        "unspecified",
+        "n/a",
+        "none",
+        "null"
+    ]
+
+    for key in text_fields:
+        value = fields.get(key)
+        if isinstance(value, str):
+            val = value.lower().strip()
+            if any(keyword in val for keyword in missing_keywords):
+                fields[key] = None
+
+    # Missing fields
+    missing = [k for k, v in fields.items() if v is None]
     result["missing_fields"] = missing
 
-    # Confidence
+    # Confidence calculation
     total = len(required_fields)
     filled = total - len(missing)
-
     result["confidence"] = round(filled / total, 2) if total else 0.0
 
     # Ensure document_type
