@@ -1,20 +1,17 @@
 from fastapi import APIRouter
 from app.services.extraction_service import process_document
+from app.models.schema import DocumentRequest
 from app.core.logger import logger
 
 router = APIRouter()
 
+
 @router.post("/extract")
-def extract(data: dict):
+def extract(data: DocumentRequest):
     try:
         logger.info("API /extract called")
 
-        document_id = data.get("document_id")
-        raw_text = data.get("raw_text")
-
-        if not document_id or not raw_text:
-            logger.warning("Missing document_id or raw_text")
-
+        if not data.document_id or not data.raw_text:
             return {
                 "status": "fail",
                 "code": 400,
@@ -22,15 +19,10 @@ def extract(data: dict):
                 "data": None
             }
 
-        result = process_document(document_id, raw_text)
-
-        logger.info("API response sent successfully")
-
-        return result
+        return process_document(data.document_id, data.raw_text)
 
     except Exception as e:
         logger.error(f"API error: {str(e)}")
-
         return {
             "status": "error",
             "code": 500,
